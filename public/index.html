@@ -138,7 +138,7 @@ function show() {
     <h1>${p.h}</h1>
     <div class="sub">${p.s}</div>
     <div class="fine">${p.f}</div>
-    <div class="buttons">
+    <div class="buttons" style="${p.runaway ? 'flex-direction:row-reverse' : ''}">
       <button class="yes" id="yes">${p.yes}</button>
       <button class="no" id="no">${p.no}</button>
     </div>`, step >= 2 ? 'shake' : '');
@@ -209,8 +209,8 @@ const woman = `
 function reveal() {
   body.classList.remove('alarm');
   render(`<div class="portrait">${woman}</div>
-    <h1 class="late" style="animation-delay:1.3s;font-size:clamp(34px,10vw,52px)">YOU SAW HER EYES.</h1>
-    <div class="sub late" style="animation-delay:2s">That's PRITZUS!!! 😱</div>
+    <h1 class="late" style="animation-delay:1.3s;font-size:clamp(40px,12vw,60px)">PRITZUS!!! 😱</h1>
+    <div class="sub late" style="animation-delay:2s">Are you happy now?</div>
     <div class="buttons late" style="animation-delay:2.6s"><button class="no" onclick="restart()">Do teshuva 🙏</button></div>`);
   setTimeout(() => { whoa(14); buzz([200, 80, 200, 80, 400]); body.classList.add('alarm'); }, 2000);
 }
