@@ -158,8 +158,18 @@ function show() {
         body.appendChild(yes);
         Object.assign(yes.style, { position:'fixed', width:'120px', flex:'none', zIndex:10, transition:'left .18s, top .18s' });
       }
-      yes.style.left = (6 + Math.random() * 60) + 'vw';
-      yes.style.top = (8 + Math.random() * 78) + 'vh';
+      // pick a random spot that doesn't cover the words or the No button
+      const avoid = [...card.querySelectorAll('h1, .sub, .no, .dots')].map(el => el.getBoundingClientRect());
+      const W = innerWidth, H = innerHeight, bw = 120, bh = 50, pad = 14;
+      let x, y;
+      for (let t = 0; t < 60; t++) {
+        x = 10 + Math.random() * (W - bw - 20);
+        y = 20 + Math.random() * (H - bh - 40);
+        const hit = avoid.some(r => x < r.right + pad && x + bw > r.left - pad && y < r.bottom + pad && y + bh > r.top - pad);
+        if (!hit) break;
+      }
+      yes.style.left = x + 'px';
+      yes.style.top = y + 'px';
       if (dodges === 3) yes.textContent = 'Fine.';
     };
     yes.addEventListener(touch ? 'touchstart' : 'mouseenter', dodge, { passive:false });
