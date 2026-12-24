@@ -80,7 +80,7 @@
     border:6px solid #c9a24a; box-shadow:0 0 0 3px #6b4a1c, 0 0 50px rgba(255,210,63,.45);
     animation: reveal 1.2s cubic-bezier(.2,1.4,.4,1) both;
   }
-  .portrait svg { display:block; width:100%; height:auto; }
+  .portrait img, .portrait svg { display:block; width:100%; height:auto; }
   @keyframes reveal { from { transform:scale(.3) rotate(10deg); opacity:0; filter:blur(12px); } to { transform:none; opacity:1; filter:none; } }
   .late { opacity:0; animation: cardIn .5s cubic-bezier(.2,1.6,.4,1) forwards; }
 
@@ -218,7 +218,7 @@ const woman = `
 
 function reveal() {
   body.classList.remove('alarm');
-  render(`<div class="portrait">${woman}</div>
+  render(`<div class="portrait"><img src="mona-lisa.jpg" alt="The Mona Lisa"></div>
     <h1 class="late" style="animation-delay:1.3s;font-size:clamp(40px,12vw,60px)">Pritzus.</h1>
     <div class="sub late" style="animation-delay:2s">Are you happy now?</div>
     <div class="buttons late" style="animation-delay:2.6s"><button class="no" onclick="restart()">Start over</button></div>`);
