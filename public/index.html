@@ -122,6 +122,7 @@ function whoa(n) {
 }
 
 function render(html, cls = '') {
+  document.querySelectorAll('body > button').forEach(b => b.remove());
   card.className = 'card';
   void card.offsetWidth;
   card.className = ('card ' + cls).trim();
@@ -146,18 +147,23 @@ function show() {
   yes.style.fontSize = Math.max(13, 18 - step) + 'px';
 
   if (p.runaway) {
-    let dodges = 0;
+    let dodges = 0, last = 0;
+    const touch = matchMedia('(hover: none)').matches;
     const dodge = (e) => {
-      if (dodges >= 2) return;
-      e.preventDefault(); dodges++;
-      yes.style.position = 'fixed'; yes.style.width = '120px'; yes.style.flex = 'none';
-      yes.style.left = (8 + Math.random() * 55) + 'vw';
-      yes.style.top = (12 + Math.random() * 66) + 'vh';
-      if (dodges === 2) yes.textContent = 'Fine.';
+      if (dodges >= 3) return;
+      e.preventDefault(); e.stopPropagation();
+      dodges++; last = Date.now();
+      // move it onto the page itself so it can jump anywhere on screen
+      if (yes.parentNode !== body) {
+        body.appendChild(yes);
+        Object.assign(yes.style, { position:'fixed', width:'120px', flex:'none', zIndex:10, transition:'left .18s, top .18s' });
+      }
+      yes.style.left = (6 + Math.random() * 60) + 'vw';
+      yes.style.top = (8 + Math.random() * 78) + 'vh';
+      if (dodges === 3) yes.textContent = 'Fine.';
     };
-    yes.addEventListener('pointerdown', dodge);
-    yes.addEventListener('mouseenter', dodge);
-    yes.onclick = () => { if (dodges >= 2) next(); };
+    yes.addEventListener(touch ? 'touchstart' : 'mouseenter', dodge, { passive:false });
+    yes.onclick = (e) => { if (dodges >= 3 && Date.now() - last > 500) { yes.remove(); next(); } };
   } else yes.onclick = next;
 }
 
