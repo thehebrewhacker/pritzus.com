@@ -47,7 +47,7 @@
   h1 {
     font-family:'Bangers', cursive; font-weight:400; letter-spacing:1.5px;
     font-size:clamp(42px, 12vw, 64px); line-height:1; margin-top:8px;
-    color:var(--yellow); text-shadow:3px 3px 0 var(--red);
+    color:#fff; text-shadow:none;
   }
   .sub { font-weight:800; font-size:clamp(18px, 5vw, 22px); margin-top:14px; line-height:1.3; }
   .fine { font-weight:500; font-size:15px; margin-top:8px; color:rgba(255,255,255,.65); }
@@ -97,12 +97,10 @@ const body = document.body;
 
 // Add or change "are you sure?" pages here.
 const pages = [
-  { e:'😳', h:'WHOA WHOA WHOA!', s:'What are you doing here?!', f:'Are you sure you want to see this?', yes:'Yes', no:'No' },
-  { e:'🚨', h:'ARE YOU SURE?', s:"If you're a Yid, this is terrible for you.", f:'Like, really terrible.', yes:'Yes', no:'No' },
-  { e:'🙈', h:'SERIOUSLY?', s:'This is real pritzus.', f:'Your rebbe would faint.', yes:'Still yes', no:'Okay, no' },
-  { e:'👵', h:'THINK OF BUBBY', s:'What would she say?!', f:"She's crying somewhere. Because of you.", yes:'Yes 😬', no:'No 🥺' },
-  { e:'📖', h:'BITUL TORAH!', s:'You could be learning right now.', f:'The Gemara misses you.', yes:'I know. Yes.', no:'Fine, no' },
-  { e:'🫣', h:'LAST CHANCE', s:"Once you see it, you can't unsee it.", f:'We are not responsible.', yes:'SHOW ME', no:'NOOO', runaway:true },
+  { h:'Wait.', s:'Are you sure you want to see this?', yes:'Yes', no:'No' },
+  { h:'Are you sure?', s:"If you're a Yid, this is not for you.", yes:'Yes', no:'No' },
+  { h:'Really?', s:"There's no going back after this.", yes:'Yes', no:'No' },
+  { h:'Last chance.', s:'Think about it.', yes:'Show me', no:'No', runaway:true },
 ];
 let step = 0;
 
@@ -132,18 +130,14 @@ function render(html, cls = '') {
 
 function show() {
   const p = pages[step];
-  body.classList.toggle('alarm', step >= 1);
+  body.classList.toggle('alarm', step === pages.length - 1);
   render(`${dots()}
-    <div class="emoji">${p.e}</div>
     <h1>${p.h}</h1>
     <div class="sub">${p.s}</div>
-    <div class="fine">${p.f}</div>
     <div class="buttons" style="${p.runaway ? 'flex-direction:row-reverse' : ''}">
       <button class="yes" id="yes">${p.yes}</button>
       <button class="no" id="no">${p.no}</button>
-    </div>`, step >= 2 ? 'shake' : '');
-  whoa(4 + step * 2);
-  buzz([60, 40, 60]);
+    </div>`, p.runaway ? 'shake' : '');
 
   const yes = document.getElementById('yes'), no = document.getElementById('no');
   no.onclick = good;
@@ -151,19 +145,31 @@ function show() {
   no.style.flex = 1 + step * 0.35;
   yes.style.fontSize = Math.max(13, 18 - step) + 'px';
 
-  yes.onclick = next;
+  if (p.runaway) {
+    let dodges = 0;
+    const dodge = (e) => {
+      if (dodges >= 2) return;
+      e.preventDefault(); dodges++;
+      yes.style.position = 'fixed'; yes.style.width = '120px'; yes.style.flex = 'none';
+      yes.style.left = (8 + Math.random() * 55) + 'vw';
+      yes.style.top = (12 + Math.random() * 66) + 'vh';
+      if (dodges === 2) yes.textContent = 'Fine.';
+    };
+    yes.addEventListener('pointerdown', dodge);
+    yes.addEventListener('mouseenter', dodge);
+    yes.onclick = () => { if (dodges >= 2) next(); };
+  } else yes.onclick = next;
 }
 
 function next() { step++; step < pages.length ? show() : countdown(); }
 
 function countdown() {
-  render(`<div class="sub">Okay... we warned you.</div><div class="fine">Revealing in</div><div class="count" id="c">3</div>`);
+  render(`<div class="fine">Okay.</div><div class="count" id="c">3</div>`);
   let n = 3;
   const t = setInterval(() => {
     if (--n === 0) { clearInterval(t); reveal(); return; }
     const c = document.getElementById('c'); c.textContent = n;
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-    buzz(120);
   }, 850);
 }
 
@@ -197,30 +203,16 @@ const woman = `
 function reveal() {
   body.classList.remove('alarm');
   render(`<div class="portrait">${woman}</div>
-    <h1 class="late" style="animation-delay:1.3s;font-size:clamp(40px,12vw,60px)">PRITZUS!!! 😱</h1>
+    <h1 class="late" style="animation-delay:1.3s;font-size:clamp(40px,12vw,60px)">Pritzus.</h1>
     <div class="sub late" style="animation-delay:2s">Are you happy now?</div>
-    <div class="buttons late" style="animation-delay:2.6s"><button class="no" onclick="restart()">Do teshuva 🙏</button></div>`);
-  setTimeout(() => { whoa(14); buzz([200, 80, 200, 80, 400]); body.classList.add('alarm'); }, 2000);
+    <div class="buttons late" style="animation-delay:2.6s"><button class="no" onclick="restart()">Start over</button></div>`);
 }
 
 function good() {
   body.classList.remove('alarm');
-  render(`<div class="emoji">🏆</div>
-    <h1 style="color:var(--green);text-shadow:3px 3px 0 #0a5">GOOD JOB!</h1>
-    <div class="sub">You passed the test.</div>
-    <div class="fine">Bubby is so proud. Now go learn some Gemara. 📖</div>
+  render(`<h1 style="color:var(--green);text-shadow:none">Good choice.</h1>
+    <div class="sub">Go learn some Gemara.</div>
     <div class="buttons"><button class="yes" onclick="restart()">Start over</button></div>`);
-  const colors = ['#ffd23f', '#3ddc84', '#4db8ff', '#ff4d4d', '#fff'];
-  for (let i = 0; i < 110; i++) {
-    const c = document.createElement('div');
-    c.className = 'confetti';
-    c.style.left = Math.random() * 100 + 'vw';
-    c.style.background = colors[i % colors.length];
-    c.style.animationDuration = (2 + Math.random() * 2.5) + 's';
-    c.style.animationDelay = Math.random() * .7 + 's';
-    body.appendChild(c);
-    setTimeout(() => c.remove(), 5500);
-  }
 }
 
 function restart() { step = 0; show(); }
