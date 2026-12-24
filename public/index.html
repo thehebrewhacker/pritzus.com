@@ -151,19 +151,7 @@ function show() {
   no.style.flex = 1 + step * 0.35;
   yes.style.fontSize = Math.max(13, 18 - step) + 'px';
 
-  if (p.runaway) {
-    let dodges = 0;
-    yes.addEventListener('pointerdown', (e) => {
-      if (dodges >= 3) return;
-      e.preventDefault(); dodges++;
-      yes.style.position = 'fixed'; yes.style.width = '130px'; yes.style.flex = 'none';
-      yes.style.left = (8 + Math.random() * 55) + 'vw';
-      yes.style.top = (10 + Math.random() * 70) + 'vh';
-      yes.textContent = ['Nope 😂', 'Too slow!', 'Okay okay...'][dodges - 1];
-      whoa(3); buzz(40);
-    });
-    yes.onclick = () => { if (dodges >= 3) next(); };
-  } else yes.onclick = next;
+  yes.onclick = next;
 }
 
 function next() { step++; step < pages.length ? show() : countdown(); }
